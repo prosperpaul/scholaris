@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 244 75% 57%;          /* indigo-500 */
+    --primary-foreground: 210 40% 98%;
+    --accent-2: 199 89% 48%;         /* sky-500 — secondary accent */
+    --secondary: 244 80% 96%;
+    --secondary-foreground: 244 60% 25%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 220 14% 95%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 244 75% 57%;
+    --radius: 0.75rem;
+
+    --grad-from: 244 75% 57%;        /* indigo */
+    --grad-via:  262 83% 58%;        /* violet */
+    --grad-to:   199 89% 48%;        /* sky */
+  }
+
+  .dark {
+    --background: 240 10% 6%;
+    --foreground: 210 40% 98%;
+    --card: 240 10% 10%;
+    --card-foreground: 210 40% 98%;
+    --primary: 244 90% 70%;
+    --primary-foreground: 244 60% 12%;
+    --accent-2: 199 89% 60%;
+    --secondary: 240 10% 16%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 240 10% 14%;
+    --muted-foreground: 220 9% 65%;
+    --accent: 240 10% 16%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 240 6% 20%;
+    --input: 240 6% 20%;
+    --ring: 244 90% 70%;
+
+    --grad-from: 244 90% 65%;
+    --grad-via:  262 90% 68%;
+    --grad-to:   199 89% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Hover-lift used on cards across the app. */
+  .hover-lift {
+    @apply transition-all duration-200;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 24px -8px hsl(var(--primary) / 0.18),
+      0 2px 8px -2px hsl(var(--foreground) / 0.06);
+  }
+
+  /* Animated brand gradient (used on login hero, auth pages, etc.) */
+  .brand-gradient {
+    background:
+      radial-gradient(1200px 600px at 10% -10%, hsl(var(--grad-via) / 0.45), transparent 60%),
+      radial-gradient(1000px 500px at 90% 110%, hsl(var(--grad-to) / 0.35), transparent 60%),
+      linear-gradient(135deg, hsl(var(--grad-from)) 0%, hsl(var(--grad-via)) 50%, hsl(var(--grad-to)) 100%);
+  }
+
+  .brand-gradient-text {
+    background: linear-gradient(135deg, hsl(var(--grad-from)), hsl(var(--grad-via)), hsl(var(--grad-to)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Subtle grid pattern for decorative backgrounds. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.4) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.4) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Glassmorphism panel — used on hero callouts. */
+  .glass {
+    background: hsl(var(--background) / 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid hsl(var(--border) / 0.6);
+  }
+
+  /* Slow floating animation for the gradient orbs on hero. */
+  @keyframes float-orb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -30px) scale(1.1); }
+  }
+  .float-orb {
+    animation: float-orb 12s ease-in-out infinite;
+  }
+}
