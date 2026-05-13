@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "./server";
 import type {
   AttendanceRecord,
@@ -179,25 +180,25 @@ function toTimetable(row: TimetableRow): TimetableSlot {
 
 // Reads ----------------------------------------------------------------------
 
-export async function listStudents(): Promise<Student[]> {
+export const listStudents = cache(async (): Promise<Student[]> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("students")
     .select("id, profile_id, class_id, roll_no, guardian_name, guardian_phone, enrolled_at, profile:profiles!students_profile_id_fkey(name, email)")
     .order("roll_no", { ascending: true });
   return ((data ?? []) as unknown as StudentRow[]).map(toStudent);
-}
+});
 
-export async function listTeachers(): Promise<Teacher[]> {
+export const listTeachers = cache(async (): Promise<Teacher[]> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("teachers")
     .select("id, profile_id, subject, phone, hired_at, profile:profiles!teachers_profile_id_fkey(name, email), classes:teacher_classes(class_id)")
     .order("hired_at", { ascending: true });
   return ((data ?? []) as unknown as TeacherRow[]).map(toTeacher);
-}
+});
 
-export async function listClasses(): Promise<SchoolClass[]> {
+export const listClasses = cache(async (): Promise<SchoolClass[]> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("classes")
@@ -205,13 +206,13 @@ export async function listClasses(): Promise<SchoolClass[]> {
     .order("grade_level", { ascending: true })
     .order("section", { ascending: true });
   return ((data ?? []) as unknown as ClassRow[]).map(toClass);
-}
+});
 
-export async function listSubjects(): Promise<Subject[]> {
+export const listSubjects = cache(async (): Promise<Subject[]> => {
   const supabase = await createClient();
   const { data } = await supabase.from("subjects").select("id, name, code").order("code");
   return ((data ?? []) as unknown as Subject[]);
-}
+});
 
 export async function listAttendance(): Promise<AttendanceRecord[]> {
   const supabase = await createClient();
