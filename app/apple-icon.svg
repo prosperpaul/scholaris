@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#6366f1"/>
-      <stop offset="1" stop-color="#3b82f6"/>
-    </linearGradient>
-  </defs>
-  <rect width="180" height="180" rx="40" fill="url(#g)"/>
+  <rect width="180" height="180" rx="40" fill="#153a83"/>
   <path d="M90 45 L146 73 L90 101 L34 73 Z" fill="white"/>
-  <path d="M62 84 L62 116 Q62 130 90 130 Q118 130 118 116 L118 84" stroke="white" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M62 84 L62 112 Q62 124 90 124 Q118 124 118 112 L118 84" stroke="white" stroke-width="9" fill="none" stroke-linecap="round"/>
 </svg>

@@ -8,7 +8,7 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
       <Sidebar role={user.role} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={user} />
-        <main className="flex-1 space-y-6 p-4 md:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 p-4 py-8 md:p-10">{children}</main>
       </div>
     </div>
   );

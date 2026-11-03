@@ -12,25 +12,35 @@ interface StatCardProps {
 }
 
 const toneClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  default: "bg-primary/10 text-primary",
-  success: "bg-emerald-500/10 text-emerald-600",
-  warning: "bg-amber-500/10 text-amber-600",
-  destructive: "bg-destructive/10 text-destructive",
+  default: "text-primary",
+  success: "text-emerald-600 dark:text-emerald-400",
+  warning: "text-amber-600 dark:text-amber-400",
+  destructive: "text-destructive",
+};
+
+const dotClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
+  default: "bg-muted-foreground/40",
+  success: "bg-emerald-500",
+  warning: "bg-amber-500",
+  destructive: "bg-destructive",
 };
 
 export function StatCard({ label, value, delta, icon, tone = "default", className }: StatCardProps) {
   return (
     <Card className={className}>
-      <CardContent className="flex items-start justify-between p-5">
-        <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-          <p className="text-2xl font-semibold tracking-tight">{value}</p>
-          {delta ? <p className="text-xs text-muted-foreground">{delta}</p> : null}
+      <CardContent className="space-y-4 p-5">
+        <div className="flex items-center justify-between">
+          <p className="eyebrow">{label}</p>
+          {icon ? (
+            <div className={cn("[&_svg]:h-4 [&_svg]:w-4", toneClasses[tone])}>{icon}</div>
+          ) : null}
         </div>
-        {icon ? (
-          <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", toneClasses[tone])}>
-            {icon}
-          </div>
+        <p className="font-display text-[1.85rem] leading-none tabular-nums">{value}</p>
+        {delta ? (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className={cn("h-1.5 w-1.5 rounded-full", dotClasses[tone])} />
+            {delta}
+          </p>
         ) : null}
       </CardContent>
     </Card>

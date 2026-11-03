@@ -33,7 +33,7 @@ export function BarChart({ data, max, className, formatValue }: BarChartProps) {
                 {formatValue ? formatValue(d.value) : d.value}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className={cn("h-full rounded-full transition-all", toneClasses[tone])}
                 style={{ width: `${pct}%` }}

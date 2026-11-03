@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navByRole } from "./nav-config";
+import { Logo } from "./logo";
 import type { Role } from "@/lib/types";
 
 export function Sidebar({ role }: { role: Role }) {
@@ -12,51 +12,39 @@ export function Sidebar({ role }: { role: Role }) {
   const items = navByRole[role];
 
   return (
-    <aside className="hidden w-64 shrink-0 border-r bg-card md:flex md:flex-col">
-      <div className="flex h-14 items-center gap-2.5 border-b px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg brand-gradient text-white shadow-sm shadow-primary/30">
-          <GraduationCap className="h-4 w-4" />
-        </div>
-        <div className="flex flex-col leading-tight">
-          <span className="text-sm font-semibold tracking-tight">Scholaris</span>
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">{role}</span>
-        </div>
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r bg-background md:flex md:flex-col">
+      <div className="flex h-16 items-center px-5">
+        <Logo href={`/${role}`} subtitle={`${role} workspace`} />
       </div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+      <nav className="flex-1 space-y-px overflow-y-auto px-3 py-4">
+        <p className="eyebrow px-3 pb-2">Menu</p>
         {items.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active =
+            pathname === item.href ||
+            (item.href !== `/${role}` && pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
                 active
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  ? "bg-card font-medium text-foreground shadow-[0_0_0_1px_hsl(var(--border)),0_1px_2px_hsl(var(--foreground)/0.04)]"
+                  : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
               )}
             >
-              <span
-                className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-md transition-colors",
-                  active
-                    ? "bg-primary/15 text-primary"
-                    : "bg-muted/60 text-muted-foreground group-hover:bg-muted"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-              </span>
-              {item.label}
               {active && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />
+                <span className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />
               )}
+              <Icon className={cn("h-4 w-4", active ? "text-primary" : "")} />
+              {item.label}
             </Link>
           );
         })}
       </nav>
-      <div className="border-t p-3 text-[11px] text-muted-foreground">
-        <span className="brand-gradient-text font-semibold">Scholaris</span> · v1.0
+      <div className="border-t px-5 py-4 text-[11px] text-muted-foreground">
+        Scholaris · v1.0
       </div>
     </aside>
   );

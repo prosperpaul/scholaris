@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, BookOpenCheck, GraduationCap, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { AuthShell, FormAlert } from "@/components/auth-shell";
 import { signUp } from "@/app/login/actions";
+
+const roles = [
+  { id: "student", label: "Student", hint: "Grades, fees & timetable", icon: GraduationCap },
+  { id: "teacher", label: "Teacher", hint: "Attendance & results", icon: BookOpenCheck },
+  { id: "parent", label: "Parent", hint: "Follow your child", icon: UsersRound },
+] as const;
 
 export default async function SignupPage({
   searchParams,
@@ -14,69 +20,71 @@ export default async function SignupPage({
 }) {
   const params = await searchParams;
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-6">
-      <div className="absolute inset-0 brand-gradient opacity-[0.07]" />
-      <div className="float-orb absolute -left-32 top-20 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-      <div className="float-orb absolute -right-24 bottom-20 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl" style={{ animationDelay: "3s" }} />
-      <Card className="relative w-full max-w-md border-border/60 shadow-xl">
-        <CardHeader>
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl brand-gradient text-white shadow-lg shadow-primary/30">
-            <GraduationCap className="h-5 w-5" />
+    <AuthShell
+      title={
+        <>
+          Join <span className="text-primary">Scholaris.</span>
+        </>
+      }
+      description="Create your account in under a minute. Admins can adjust roles later from the dashboard."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      {params.error && <FormAlert>{params.error}</FormAlert>}
+      <form action={signUp} className="space-y-5">
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-[13px] font-medium">I am a…</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {roles.map((r, i) => {
+              const Icon = r.icon;
+              return (
+                <label
+                  key={r.id}
+                  className="group relative flex cursor-pointer flex-col gap-2 rounded-md border bg-card p-3 transition-colors hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/[0.05] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-primary/15"
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={r.id}
+                    defaultChecked={i === 0}
+                    className="peer sr-only"
+                  />
+                  <Icon className="h-4 w-4 text-muted-foreground peer-checked:text-primary" />
+                  <span className="text-sm font-medium leading-none">{r.label}</span>
+                  <span className="hidden text-[11px] leading-snug text-muted-foreground sm:block">
+                    {r.hint}
+                  </span>
+                  <span className="absolute right-2.5 top-2.5 h-3.5 w-3.5 rounded-full border border-input bg-background peer-checked:border-[4px] peer-checked:border-primary" />
+                </label>
+              );
+            })}
           </div>
-          <CardTitle className="text-2xl tracking-tight">
-            Join <span className="brand-gradient-text">Scholaris</span>
-          </CardTitle>
-          <CardDescription>
-            New users default to the student role. Admins can change roles from the dashboard later.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {params.error && (
-            <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              {params.error}
-            </div>
-          )}
-          <form action={signUp} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Full name</Label>
-              <Input id="name" name="name" required placeholder="Ada Lovelace" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" required placeholder="you@scholaris.edu" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <PasswordInput id="password" name="password" required minLength={6} placeholder="At least 6 characters" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="role">I am a…</Label>
-              <select
-                id="role"
-                name="role"
-                defaultValue="student"
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                <option value="student">Student</option>
-                <option value="teacher">Teacher</option>
-                <option value="parent">Parent</option>
-              </select>
-              <p className="text-xs text-muted-foreground">
-                Admin accounts are created by existing admins from the dashboard.
-              </p>
-            </div>
-            <Button type="submit" className="w-full">
-              Create account
-            </Button>
-          </form>
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/login" className="font-medium text-primary hover:underline">
-              Sign in
-            </Link>
+          <p className="pt-1 text-xs text-muted-foreground">
+            Admin accounts are created by existing admins.
           </p>
-        </CardContent>
-      </Card>
-    </div>
+        </fieldset>
+        <div className="space-y-2">
+          <Label htmlFor="name">Full name</Label>
+          <Input id="name" name="name" required placeholder="Ada Okafor" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" required placeholder="you@school.edu" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <PasswordInput id="password" name="password" required minLength={6} placeholder="At least 6 characters" />
+        </div>
+        <Button type="submit" size="lg" className="w-full">
+          Create account <ArrowRight />
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

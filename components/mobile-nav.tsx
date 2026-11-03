@@ -4,15 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navByRole } from "./nav-config";
+import { Logo } from "./logo";
 import type { Role } from "@/lib/types";
 
 /**
  * Unique mobile nav:
  *  - Animated 3-line "burger" button that morphs into an X
- *  - Slide-out drawer from the left with a subtle brand gradient header
+ *  - Slide-out drawer from the left with the brand header
  *  - Drawer + backdrop are portalled to <body> so they escape the topbar's
  *    sticky stacking context (otherwise they'd render behind page content)
  *  - Locks body scroll while open
@@ -68,29 +68,20 @@ export function MobileNav({ role }: { role: Role }) {
       {/* Drawer */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-[70] flex w-72 max-w-[85vw] flex-col border-r bg-card shadow-2xl transition-transform duration-300 ease-out md:hidden",
+          "fixed inset-y-0 left-0 z-[70] flex w-72 max-w-[85vw] flex-col border-r bg-background shadow-2xl transition-transform duration-300 ease-out md:hidden",
           open ? "translate-x-0" : "-translate-x-full"
         )}
         aria-hidden={!open}
       >
-        {/* Brand header with mini gradient */}
-        <div className="relative overflow-hidden p-5">
-          <div className="absolute inset-0 brand-gradient opacity-90" />
-          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
-          <div className="relative flex items-center gap-3 text-white">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-base font-semibold leading-tight">Scholaris</p>
-              <p className="text-xs uppercase tracking-wider text-white/80">{role}</p>
-            </div>
-          </div>
+        <div className="flex h-16 items-center border-b px-5">
+          <Logo href={`/${role}`} subtitle={`${role} workspace`} />
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto bg-card p-3">
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {items.map((item, i) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active =
+              pathname === item.href ||
+              (item.href !== `/${role}` && pathname.startsWith(`${item.href}/`));
             const Icon = item.icon;
             return (
               <Link
@@ -100,26 +91,19 @@ export function MobileNav({ role }: { role: Role }) {
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground/80 hover:bg-accent hover:text-foreground",
+                    ? "bg-card text-foreground shadow-[0_0_0_1px_hsl(var(--border))]"
+                    : "text-foreground/75 hover:bg-accent hover:text-foreground",
                   open && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-md",
-                    active ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
+                <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground")} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t bg-card p-3 text-[11px] text-muted-foreground">
+        <div className="border-t p-4 text-[11px] text-muted-foreground">
           Tap outside to close
         </div>
       </aside>
