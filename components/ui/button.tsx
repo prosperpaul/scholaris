@@ -3,25 +3,32 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// Cartoon buttons: chunky outline + hard shadow; they lift on hover and squash when pressed.
+const sticker =
+  "border-[2.5px] border-outline shadow-pop-sm hover:-translate-x-px hover:-translate-y-px hover:shadow-pop active:translate-x-0.5 active:translate-y-0.5 active:shadow-none";
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[background-color,color,box-shadow,transform] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-display text-[15px] font-semibold tracking-wide transition-[transform,box-shadow,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.12),0_1px_2px_hsl(var(--foreground)/0.12)] hover:bg-primary/90",
-        ink: "bg-foreground text-background hover:bg-foreground/85",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline: "border border-input bg-card hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        default: cn("bg-primary text-primary-foreground", sticker),
+        coral: cn("bg-coral text-coral-foreground", sticker),
+        sun: cn("bg-sun text-sun-foreground", sticker),
+        leaf: cn("bg-leaf text-leaf-foreground", sticker),
+        grape: cn("bg-grape text-grape-foreground", sticker),
+        ink: cn("bg-foreground text-background", sticker),
+        destructive: cn("bg-destructive text-destructive-foreground", sticker),
+        outline: cn("bg-card text-foreground hover:bg-accent", sticker),
+        secondary: cn("bg-secondary text-secondary-foreground", sticker),
+        ghost: "rounded-xl hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-md px-6 text-[15px]",
-        icon: "h-9 w-9",
+        default: "h-11 px-5",
+        sm: "h-9 px-3.5 text-sm",
+        lg: "h-14 px-8 text-lg",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

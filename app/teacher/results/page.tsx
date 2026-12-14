@@ -1,7 +1,9 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/supabase/auth";
+import { termLabel } from "@/lib/terms";
 import {
+  getCurrentTerm,
   getTeacherByProfileId,
   listClasses,
   listResultsForStudents,
@@ -24,7 +26,12 @@ export default async function TeacherResultsPage({
   const teacher = await getTeacherByProfileId(user.id);
   if (!teacher) return null;
 
-  const [classes, students, subjects] = await Promise.all([listClasses(), listStudents(), listSubjects()]);
+  const [classes, students, subjects, currentTerm] = await Promise.all([
+    listClasses(),
+    listStudents(),
+    listSubjects(),
+    getCurrentTerm(),
+  ]);
   const myClasses = classes.filter((c) => teacher.classIds.includes(c.id));
   const activeClassId = params.classId ?? myClasses[0]?.id ?? "";
   const subject = subjects.find((s) => s.name === teacher.subject) ?? subjects[0];
@@ -37,7 +44,8 @@ export default async function TeacherResultsPage({
       subject.id
     );
     for (const s of roster) {
-      const prior = priorResults.find((r) => r.studentId === s.id);
+      // "Previous score" = what's already saved for this term, so re-publishing is an edit.
+      const prior = priorResults.find((r) => r.studentId === s.id && r.termId === currentTerm?.id);
       previousByStudent.set(s.id, prior ? { score: prior.score, maxScore: prior.maxScore } : null);
     }
   }
@@ -46,9 +54,15 @@ export default async function TeacherResultsPage({
     <>
       <PageHeader
         title="Enter results"
-        description={`Subject: ${teacher.subject} · Term: Term 2 — 2026`}
+        description={`Subject: ${teacher.subject} · Term: ${currentTerm ? termLabel(currentTerm) : "not set"}`}
       />
-      {!subject ? (
+      {!currentTerm ? (
+        <Card>
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+            The admin hasn&apos;t set a current term yet, so results can&apos;t be entered.
+          </CardContent>
+        </Card>
+      ) : !subject ? (
         <Card>
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
             No matching subject found for {teacher.subject}.

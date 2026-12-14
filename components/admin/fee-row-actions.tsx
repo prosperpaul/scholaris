@@ -21,10 +21,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, TermSelect } from "@/components/ui/native-select";
 import { deleteFee, updateFee } from "@/app/admin/actions";
-import type { FeeRecord } from "@/lib/types";
+import type { FeeRecord, Term } from "@/lib/types";
 
-export function FeeRowActions({ fee }: { fee: FeeRecord }) {
+export function FeeRowActions({ fee, terms }: { fee: FeeRecord; terms: Term[] }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,9 +96,9 @@ export function FeeRowActions({ fee }: { fee: FeeRecord }) {
                 <Label htmlFor="description">Description</Label>
                 <Input id="description" name="description" required defaultValue={fee.description} />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="term">Term</Label>
-                <Input id="term" name="term" required defaultValue={fee.term} />
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="termId">Term</Label>
+                <TermSelect id="termId" name="termId" terms={terms} defaultValue={fee.termId ?? undefined} required />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="amount">Amount</Label>
@@ -117,16 +118,11 @@ export function FeeRowActions({ fee }: { fee: FeeRecord }) {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="status">Status</Label>
-                <select
-                  id="status"
-                  name="status"
-                  defaultValue={fee.status}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                >
+                <NativeSelect id="status" name="status" defaultValue={fee.status}>
                   <option value="pending">Pending</option>
                   <option value="paid">Paid</option>
                   <option value="overdue">Overdue</option>
-                </select>
+                </NativeSelect>
               </div>
             </div>
             <DialogFooter>

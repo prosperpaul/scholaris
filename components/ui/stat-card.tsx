@@ -1,48 +1,52 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "./card";
+
+type Tone = "default" | "success" | "warning" | "destructive" | "coral" | "grape" | "sky";
 
 interface StatCardProps {
   label: string;
   value: string | number;
   delta?: string;
   icon?: React.ReactNode;
-  tone?: "default" | "success" | "warning" | "destructive";
+  tone?: Tone;
   className?: string;
 }
 
-const toneClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  default: "text-primary",
-  success: "text-emerald-600 dark:text-emerald-400",
-  warning: "text-amber-600 dark:text-amber-400",
-  destructive: "text-destructive",
-};
-
-const dotClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  default: "bg-muted-foreground/40",
-  success: "bg-emerald-500",
-  warning: "bg-amber-500",
-  destructive: "bg-destructive",
+/** A bright sticker: solid crayon colour, chunky outline, icon in a white bubble. */
+const tones: Record<Tone, string> = {
+  default: "bg-primary text-primary-foreground",
+  success: "bg-leaf text-leaf-foreground",
+  warning: "bg-sun text-sun-foreground",
+  destructive: "bg-coral text-coral-foreground",
+  coral: "bg-bubblegum text-bubblegum-foreground",
+  grape: "bg-grape text-grape-foreground",
+  sky: "bg-sky text-sky-foreground",
 };
 
 export function StatCard({ label, value, delta, icon, tone = "default", className }: StatCardProps) {
   return (
-    <Card className={className}>
-      <CardContent className="space-y-4 p-5">
-        <div className="flex items-center justify-between">
-          <p className="eyebrow">{label}</p>
-          {icon ? (
-            <div className={cn("[&_svg]:h-4 [&_svg]:w-4", toneClasses[tone])}>{icon}</div>
-          ) : null}
-        </div>
-        <p className="font-display text-[1.85rem] leading-none tabular-nums">{value}</p>
-        {delta ? (
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className={cn("h-1.5 w-1.5 rounded-full", dotClasses[tone])} />
-            {delta}
-          </p>
+    <div
+      className={cn(
+        "group relative overflow-hidden rounded-[1.75rem] border-[2.5px] border-outline p-5 shadow-pop transition-transform duration-200 hover:-rotate-1 hover:scale-[1.02] motion-safe:animate-pop-in",
+        tones[tone],
+        className
+      )}
+    >
+      {/* playful polka-dot corner */}
+      <span
+        aria-hidden
+        className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/20 [background-image:radial-gradient(rgba(255,255,255,.45)_2px,transparent_2px)] [background-size:10px_10px]"
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <p className="font-display text-[15px] font-semibold opacity-90">{label}</p>
+        {icon ? (
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[2.5px] border-outline bg-white text-outline shadow-pop-sm transition-transform group-hover:rotate-12 [&_svg]:h-5 [&_svg]:w-5">
+            {icon}
+          </div>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+      <p className="relative mt-2 font-display text-[2.2rem] font-bold leading-none tabular-nums">{value}</p>
+      {delta ? <p className="relative mt-2.5 text-xs font-bold opacity-85">{delta}</p> : null}
+    </div>
   );
 }

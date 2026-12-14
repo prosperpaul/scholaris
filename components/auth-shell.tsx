@@ -1,10 +1,11 @@
 import * as React from "react";
 import { Logo } from "./logo";
+import { Cloud, Mascot, Star, Sun } from "./cartoon/art";
 
 const highlights = [
-  { k: "Attendance", v: "Marked in seconds, visible to parents the same day." },
-  { k: "Results", v: "Scores in, grades out — report cards without the spreadsheets." },
-  { k: "Fees", v: "Invoices and Paystack payments, reconciled automatically." },
+  { k: "Attendance", v: "Marked in seconds, visible to parents the same day.", color: "bg-leaf" },
+  { k: "Results", v: "Scores in, grades out — report cards without the spreadsheets.", color: "bg-sun" },
+  { k: "Fees", v: "Invoices and Paystack payments, reconciled automatically.", color: "bg-coral" },
 ];
 
 export function AuthShell({
@@ -35,31 +36,39 @@ export function AuthShell({
         <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Scholaris</p>
       </div>
 
-      <aside className="bg-ink relative m-3 hidden overflow-hidden rounded-2xl p-12 dark:border lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(hsl(var(--ink-foreground)/0.08)_1px,transparent_1px)] [background-size:22px_22px]" />
-        <p className="relative text-[11px] font-medium uppercase tracking-[0.14em] text-[hsl(var(--ink-foreground)/0.55)]">
-          Trusted school management
-        </p>
+      <aside className="sticker relative m-4 hidden overflow-hidden rounded-[2.25rem] bg-gradient-to-b from-sky via-secondary to-sun/60 p-10 lg:flex lg:flex-col lg:justify-between">
+        <Sun className="absolute right-6 top-6 h-24 w-24" />
+        <Cloud className="absolute left-6 top-10 h-12 w-24 motion-safe:animate-drift" />
+        <Cloud className="absolute right-32 top-36 h-10 w-20 opacity-90 motion-safe:animate-drift-slow" />
+        <Star className="absolute left-[45%] top-8 h-8 w-8 motion-safe:animate-wiggle" />
 
-        <div className="relative">
-          <p className="font-display text-[2.75rem] leading-[1.1]">
+        <span className="relative w-fit rounded-full border-[2.5px] border-outline bg-card px-3.5 py-1.5 font-display text-sm font-semibold shadow-pop-sm">
+          ✨ Nursery · Primary · Secondary
+        </span>
+
+        <div className="relative mt-24">
+          <p className="font-display text-[2.6rem] font-bold leading-[1.05]">
             Every class, every child,
             <br />
-            <span className="text-sky-300">one trusted place.</span>
+            <span className="squiggle text-coral">one happy place.</span>
           </p>
-          <dl className="mt-12 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10">
+          <div className="mt-8 grid gap-3">
             {highlights.map((h) => (
-              <div key={h.k} className="grid grid-cols-[110px_1fr] gap-4 bg-[hsl(var(--ink))] px-5 py-4">
-                <dt className="text-sm font-medium">{h.k}</dt>
-                <dd className="text-sm text-[hsl(var(--ink-foreground)/0.6)]">{h.v}</dd>
+              <div key={h.k} className="sticker flex items-start gap-3 rounded-2xl bg-card px-4 py-3">
+                <span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-outline ${h.color}`} />
+                <div>
+                  <p className="font-display font-semibold">{h.k}</p>
+                  <p className="text-sm font-semibold text-muted-foreground">{h.v}</p>
+                </div>
               </div>
             ))}
-          </dl>
+          </div>
         </div>
 
-        <p className="relative text-xs text-[hsl(var(--ink-foreground)/0.45)]">
-          For admins, teachers, students and parents.
-        </p>
+        <div className="relative mt-8 flex items-end justify-between">
+          <p className="max-w-[12rem] font-display font-semibold">Hi! I&apos;m Ollie — welcome back 👋</p>
+          <Mascot wave className="h-32 w-28 motion-safe:animate-float" />
+        </div>
       </aside>
     </div>
   );
@@ -73,9 +82,13 @@ export function FormAlert({
   children: React.ReactNode;
 }) {
   const styles = {
-    error: "border-destructive/25 bg-destructive/[0.06] text-destructive",
-    info: "border-primary/25 bg-primary/[0.06] text-primary",
-    success: "border-primary/25 bg-primary/[0.06] text-primary",
+    error: "bg-coral/20",
+    info: "bg-sky/40",
+    success: "bg-leaf/25",
   }[tone];
-  return <div className={`mb-6 rounded-md border px-3.5 py-3 text-[13px] ${styles}`}>{children}</div>;
+  return (
+    <div className={`mb-6 rounded-2xl border-[2.5px] border-outline px-4 py-3 text-sm font-bold shadow-pop-sm ${styles}`}>
+      {children}
+    </div>
+  );
 }

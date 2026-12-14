@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, GraduationCap, Users } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardCheck, GraduationCap, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { WelcomeBanner } from "@/components/welcome-banner";
+import { UpcomingEventsCard } from "@/components/events/event-list";
+import { todayISO } from "@/components/events/event-meta";
 import { requireUser } from "@/lib/supabase/auth";
 import {
+  getCurrentTerm,
+  listEvents,
   getTeacherByProfileId,
   listClasses,
   listStudents,
@@ -29,11 +33,13 @@ export default async function TeacherOverviewPage() {
     );
   }
 
-  const [classes, students, subjects, slots] = await Promise.all([
+  const [classes, students, subjects, slots, currentTerm, events] = await Promise.all([
     listClasses(),
     listStudents(),
     listSubjects(),
     listTimetableForTeacher(teacher.id),
+    getCurrentTerm(),
+    listEvents({ from: todayISO(), limit: 4 }),
   ]);
 
   const myClasses = classes.filter((c) => teacher.classIds.includes(c.id));
@@ -42,9 +48,22 @@ export default async function TeacherOverviewPage() {
 
   return (
     <>
-      <PageHeader
-        title={`Welcome back, ${teacher.name.split(" ")[0]}`}
-        description={`${teacher.subject} · ${myClasses.length} classes assigned this term.`}
+      <WelcomeBanner
+        name={teacher.name}
+        subtitle={`${teacher.subject} · ${myClasses.length} ${myClasses.length === 1 ? "class" : "classes"} assigned.`}
+        term={currentTerm}
+        actions={
+          <>
+            <Button asChild variant="coral">
+              <Link href="/teacher/attendance">
+                <ClipboardCheck /> Mark attendance
+              </Link>
+            </Button>
+            <Button asChild variant="sun">
+              <Link href="/teacher/rewards">⭐ Give stars</Link>
+            </Button>
+          </>
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -62,15 +81,15 @@ export default async function TeacherOverviewPage() {
           tone="warning"
         />
         <StatCard
-          label="Pending tasks"
-          value={2}
-          delta="Mark today's attendance + grade quiz"
-          icon={<ClipboardCheck className="h-5 w-5" />}
-          tone="destructive"
+          label="Upcoming events"
+          value={events.length}
+          delta={events[0] ? `Next: ${events[0].title}` : "Nothing scheduled"}
+          icon={<CalendarDays />}
+          tone="coral"
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Quick actions</CardTitle>
@@ -110,7 +129,7 @@ export default async function TeacherOverviewPage() {
               return (
                 <div
                   key={slot.id}
-                  className="flex items-center justify-between rounded-md border p-3 text-sm"
+                  className="flex items-center justify-between rounded-2xl border p-3 text-sm"
                 >
                   <div>
                     <p className="font-medium">{subj?.name}</p>
@@ -129,6 +148,8 @@ export default async function TeacherOverviewPage() {
             })}
           </CardContent>
         </Card>
+
+        <UpcomingEventsCard events={events} calendarHref="/teacher/calendar" />
       </div>
     </>
   );

@@ -21,12 +21,16 @@ export default async function AdminUsersPage() {
       (a.role === "parent" && a.linkedChildrenStudentIds.length === 0)
   ).length;
 
+  const pendingCount = accounts.filter((a) => a.role === "pending").length;
+
   return (
     <>
       <PageHeader
         title="Users"
         description={
-          unlinkedCount > 0
+          pendingCount > 0
+            ? `${pendingCount} new ${pendingCount === 1 ? "account is" : "accounts are"} waiting for a role. Pick one in the Role column.`
+            : unlinkedCount > 0
             ? `${unlinkedCount} unlinked ${unlinkedCount === 1 ? "account" : "accounts"} need attention. Link teachers/students/parents to records so they can see their data.`
             : "All accounts are linked to school records."
         }

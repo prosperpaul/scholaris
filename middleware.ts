@@ -27,8 +27,10 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // Touch the session so it gets refreshed if needed.
-  await supabase.auth.getUser();
+  // Refresh the session if needed. getClaims() verifies the JWT locally against
+  // the project's signing keys, so it only calls Supabase when a token actually
+  // needs refreshing — unlike getUser(), which is a network round-trip every time.
+  await supabase.auth.getClaims();
 
   return response;
 }

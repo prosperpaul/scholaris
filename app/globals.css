@@ -3,53 +3,79 @@
 @tailwind utilities;
 
 @layer base {
-  /* Navy + white, cool slate neutrals. */
+  /*
+   * Cartoon theme: bright crayon colours, chunky dark outlines and hard "sticker"
+   * shadows on a warm paper-cream canvas. --outline is the ink used for borders
+   * and drop shadows, like the line art in a cartoon.
+   */
   :root {
-    --background: 210 33% 98.5%;
-    --foreground: 222 47% 11%;
+    --background: 45 100% 97%;
+    --foreground: 240 32% 17%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --primary: 222 72% 30%;
+    --card-foreground: 240 32% 17%;
+    --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 214 50% 95%;
-    --secondary-foreground: 222 72% 26%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 42%;
-    --accent: 214 40% 95%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 72% 48%;
+    --secondary: 214 100% 94%;
+    --secondary-foreground: 221 70% 35%;
+    --muted: 45 60% 93%;
+    --muted-foreground: 240 12% 40%;
+    --accent: 45 80% 91%;
+    --accent-foreground: 240 32% 17%;
+    --destructive: 356 78% 54%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 90%;
-    --input: 214 28% 84%;
-    --ring: 222 72% 30%;
-    --radius: 0.625rem;
+    --border: 240 28% 87%;
+    --input: 240 32% 17%;
+    --ring: 221 83% 53%;
+    --radius: 1.25rem;
 
-    /* Always-dark navy surface for contrast panels (auth aside, landing CTA). */
-    --ink: 222 62% 14%;
-    --ink-foreground: 210 40% 98%;
+    --outline: 240 32% 17%;
+    --coral: 6 92% 64%;
+    --coral-foreground: 240 32% 12%;
+    --sun: 45 100% 58%;
+    --sun-foreground: 240 32% 14%;
+    --grape: 265 80% 66%;
+    --grape-foreground: 0 0% 100%;
+    --leaf: 145 63% 46%;
+    --leaf-foreground: 240 32% 12%;
+    --sky: 199 95% 76%;
+    --sky-foreground: 240 32% 14%;
+    --bubblegum: 330 90% 72%;
+    --bubblegum-foreground: 240 32% 12%;
+
+    --ink: 240 38% 20%;
+    --ink-foreground: 45 100% 97%;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 96%;
-    --card: 222 40% 9.5%;
-    --card-foreground: 210 40% 96%;
-    --primary: 214 90% 66%;
-    --primary-foreground: 222 60% 10%;
-    --secondary: 222 30% 15%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 222 30% 13%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 222 30% 15%;
-    --accent-foreground: 210 40% 96%;
-    --destructive: 0 65% 55%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 222 25% 17%;
-    --input: 222 25% 22%;
-    --ring: 214 90% 66%;
+    --background: 240 30% 9%;
+    --foreground: 45 60% 94%;
+    --card: 240 26% 15%;
+    --card-foreground: 45 60% 94%;
+    --primary: 221 90% 66%;
+    --primary-foreground: 240 40% 8%;
+    --secondary: 225 40% 22%;
+    --secondary-foreground: 45 60% 94%;
+    --muted: 240 22% 19%;
+    --muted-foreground: 240 15% 72%;
+    --accent: 240 22% 21%;
+    --accent-foreground: 45 60% 94%;
+    --destructive: 356 85% 65%;
+    --destructive-foreground: 240 40% 8%;
+    --border: 240 20% 25%;
+    --input: 240 40% 4%;
+    --ring: 221 90% 66%;
 
-    --ink: 222 50% 11%;
-    --ink-foreground: 210 40% 96%;
+    --outline: 240 40% 4%;
+    --coral: 6 92% 68%;
+    --sun: 45 100% 62%;
+    --grape: 265 85% 72%;
+    --grape-foreground: 240 40% 8%;
+    --leaf: 145 60% 52%;
+    --sky: 199 90% 70%;
+    --bubblegum: 330 90% 74%;
+
+    --ink: 240 30% 13%;
+    --ink-foreground: 45 60% 94%;
   }
 }
 
@@ -67,8 +93,6 @@
     color-scheme: dark;
   }
 
-  /* Native dropdown lists ignore the transparent select background,
-     so give options explicit theme colors to keep them readable. */
   select option {
     @apply bg-background text-foreground;
   }
@@ -81,29 +105,63 @@
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.18);
+    background: hsl(var(--sun) / 0.6);
+  }
+
+  /* Calm everything down for people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  /* Bold, tight headings. */
+  /* Chunky, rounded cartoon headings. */
   .font-display {
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-family: var(--font-display), var(--font-sans), ui-rounded, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground;
+    @apply text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground;
   }
 
-  .bg-ink {
-    background-color: hsl(var(--ink));
-    color: hsl(var(--ink-foreground));
+  /* The signature look: thick outline + hard offset shadow, like a sticker. */
+  .sticker {
+    @apply border-[2.5px] border-outline shadow-pop;
   }
 
-  /* Faint dotted texture for large empty surfaces. */
+  /* Hover = lift towards you, press = squash into the page. */
+  .sticker-hover {
+    @apply transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-pop-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
+  }
+
+  /* Paper texture: faint polka dots. */
   .bg-dots {
-    background-image: radial-gradient(hsl(var(--foreground) / 0.07) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background-image: radial-gradient(hsl(var(--outline) / 0.09) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+  }
+
+  /* Exercise-book grid lines. */
+  .bg-grid-paper {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Squiggly underline for highlighted words. */
+  .squiggle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M0 5 Q 5 0 10 5 T 20 5 T 30 5 T 40 5' fill='none' stroke='%23ff6b57' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 30px 9px;
+    padding-bottom: 0.18em;
   }
 }

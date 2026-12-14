@@ -32,6 +32,8 @@ const roleBadge: Record<Role, React.ComponentProps<typeof Badge>["variant"]> = {
   teacher: "info",
   student: "success",
   parent: "warning",
+  librarian: "secondary",
+  pending: "warning",
 };
 
 export function UsersManager({
@@ -122,10 +124,14 @@ export function UsersManager({
                         <option value="teacher">teacher</option>
                         <option value="student">student</option>
                         <option value="parent">parent</option>
+                        <option value="librarian">librarian</option>
+                        {a.role === "pending" && <option value="pending">waiting — choose a role</option>}
                       </select>
                     </TableCell>
                     <TableCell>
-                      {a.role === "admin" ? (
+                      {a.role === "pending" ? (
+                        <Badge variant="warning">New · needs a role</Badge>
+                      ) : a.role === "admin" || a.role === "librarian" ? (
                         <span className="text-xs text-muted-foreground">Not required</span>
                       ) : needsLink ? (
                         <Badge variant="warning">
@@ -138,7 +144,7 @@ export function UsersManager({
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      {a.role !== "admin" && (
+                      {(a.role === "teacher" || a.role === "student" || a.role === "parent") && (
                         <Button
                           variant={needsLink ? "default" : "outline"}
                           size="sm"

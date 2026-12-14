@@ -48,8 +48,17 @@ export async function publishResults(formData: FormData) {
 
   const classId = String(formData.get("classId") ?? "");
   const subjectId = String(formData.get("subjectId") ?? "");
-  const term = String(formData.get("term") ?? "Term 2 — 2026");
   if (!classId || !subjectId) return { ok: false, error: "Class and subject are required." };
+
+  // Results always go into the current term, which the admin sets on the Sessions page.
+  const { data: current } = await supabase
+    .from("terms")
+    .select("id, name, session:academic_sessions(name)")
+    .eq("is_current", true)
+    .maybeSingle();
+  if (!current) return { ok: false, error: "No current term is set. Ask the admin to set one." };
+  const sessionName = (current.session as unknown as { name: string } | null)?.name ?? "";
+  const term = `${current.name} · ${sessionName}`;
 
   const entries = Array.from(formData.entries())
     .filter(([k]) => k.startsWith("score:"))
@@ -65,6 +74,7 @@ export async function publishResults(formData: FormData) {
     subject_id: subjectId,
     class_id: classId,
     term,
+    term_id: current.id,
     score: e.score,
     max_score: 100,
     grade: grade(e.score),
@@ -78,4 +88,49 @@ export async function publishResults(formData: FormData) {
   if (error) return { ok: false, error: error.message };
   revalidatePath("/teacher/results");
   return { ok: true, count: rows.length };
+}
+
+const STAR_CATS = ["effort", "kindness", "teamwork", "leadership", "creativity", "reading", "helpful", "excellence"];
+
+/** Gives one star to each selected pupil. RLS only allows pupils in the teacher's own classes. */
+export async function awardStars(formData: FormData) {
+  const user = await requireUser("teacher");
+  const supabase = await createClient();
+
+  const studentIds = formData.getAll("studentId").map(String).filter(Boolean);
+  const category = String(formData.get("category") ?? "effort");
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 200);
+  if (studentIds.length === 0) return { ok: false, error: "Pick at least one pupil." };
+  if (!STAR_CATS.includes(category)) return { ok: false, error: "Pick a reason for the star." };
+
+  const { data: current } = await supabase.from("terms").select("id").eq("is_current", true).maybeSingle();
+
+  const rows = studentIds.map((studentId) => ({
+    student_id: studentId,
+    term_id: current?.id ?? null,
+    category,
+    reason,
+    awarded_by: user.id,
+    awarded_by_name: user.name,
+  }));
+  const { error } = await supabase.from("stars").insert(rows);
+  if (error) {
+    if (error.code === "42501") return { ok: false, error: "You can only give stars to pupils in your own classes." };
+    return { ok: false, error: error.message };
+  }
+  revalidatePath("/teacher/rewards");
+  return { ok: true, count: rows.length };
+}
+
+/** Takes back a star the teacher gave (e.g. given by mistake). */
+export async function removeStar(formData: FormData) {
+  await requireUser("teacher");
+  const supabase = await createClient();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { ok: false, error: "Missing star." };
+  const { error, count } = await supabase.from("stars").delete({ count: "exact" }).eq("id", id);
+  if (error) return { ok: false, error: error.message };
+  if (!count) return { ok: false, error: "You can only remove stars you gave." };
+  revalidatePath("/teacher/rewards");
+  return { ok: true };
 }

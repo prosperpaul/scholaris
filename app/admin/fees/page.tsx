@@ -6,11 +6,21 @@ import { FeeStatusBadge } from "@/components/ui/status-badge";
 import { AddFeeDialog } from "@/components/admin/add-fee-dialog";
 import { ExportFeesButton } from "@/components/admin/export-fees-button";
 import { FeeRowActions } from "@/components/admin/fee-row-actions";
+import { TermSwitcher } from "@/components/term-switcher";
 import { listAllFees, listClasses, listStudents } from "@/lib/supabase/queries";
+import { inTerm, resolveTermSelection, termLabel } from "@/lib/terms";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
-export default async function AdminFeesPage() {
-  const [fees, students, classes] = await Promise.all([listAllFees(), listStudents(), listClasses()]);
+export default async function AdminFeesPage({ searchParams }: { searchParams: Promise<{ term?: string }> }) {
+  const { term: termParam } = await searchParams;
+  const [allFees, students, classes, selection] = await Promise.all([
+    listAllFees(),
+    listStudents(),
+    listClasses(),
+    resolveTermSelection(termParam),
+  ]);
+  const fees = inTerm(allFees, selection.term);
+  const studentsById = new Map(students.map((s) => [s.id, s]));
 
   const collected = fees.filter((f) => f.status === "paid").reduce((s, f) => s + f.amount, 0);
   const pending = fees.filter((f) => f.status === "pending").reduce((s, f) => s + f.amount, 0);
@@ -20,11 +30,21 @@ export default async function AdminFeesPage() {
     <>
       <PageHeader
         title="Fees"
-        description="Track invoices, collections, and overdue payments."
+        description={
+          selection.term
+            ? `Invoices and payments for ${termLabel(selection.term)}.`
+            : "Invoices and payments across all terms."
+        }
         actions={
           <>
+            <TermSwitcher terms={selection.terms} value={selection.value} />
             <ExportFeesButton fees={fees} students={students} />
-            <AddFeeDialog classes={classes} students={students} />
+            <AddFeeDialog
+              classes={classes}
+              students={students}
+              terms={selection.terms}
+              defaultTermId={selection.term?.id}
+            />
           </>
         }
       />
@@ -50,28 +70,25 @@ export default async function AdminFeesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {fees.map((f) => {
-                const s = students.find((stu) => stu.id === f.studentId);
-                return (
-                  <TableRow key={f.id}>
-                    <TableCell className="font-medium">{s?.name ?? "—"}</TableCell>
-                    <TableCell className="text-muted-foreground">{f.term}</TableCell>
-                    <TableCell>{f.description}</TableCell>
-                    <TableCell className="font-semibold">{formatCurrency(f.amount)}</TableCell>
-                    <TableCell className="text-muted-foreground">{formatDate(f.dueDate)}</TableCell>
-                    <TableCell>
-                      <FeeStatusBadge status={f.status} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <FeeRowActions fee={f} />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+              {fees.map((f) => (
+                <TableRow key={f.id}>
+                  <TableCell className="font-medium">{studentsById.get(f.studentId)?.name ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground">{f.term}</TableCell>
+                  <TableCell>{f.description}</TableCell>
+                  <TableCell className="font-semibold">{formatCurrency(f.amount)}</TableCell>
+                  <TableCell className="text-muted-foreground">{formatDate(f.dueDate)}</TableCell>
+                  <TableCell>
+                    <FeeStatusBadge status={f.status} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <FeeRowActions fee={f} terms={selection.terms} />
+                  </TableCell>
+                </TableRow>
+              ))}
               {fees.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
-                    No fee records yet. Click "Add fee" to issue your first invoice.
+                  <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
+                    No invoices for this term yet. Click &quot;Add fee&quot; to issue one.
                   </TableCell>
                 </TableRow>
               )}

@@ -2,12 +2,14 @@ import { BookOpen, ClipboardCheck, ReceiptText } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
 import { AttendanceBadge, FeeStatusBadge, GradeBadge } from "@/components/ui/status-badge";
+import { UpcomingEventsCard } from "@/components/events/event-list";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type {
   AttendanceRecord,
   FeeRecord,
   ResultRecord,
   SchoolClass,
+  SchoolEvent,
   Subject,
 } from "@/lib/types";
 
@@ -15,14 +17,21 @@ export function OverviewView({
   className,
   attendance,
   results,
+  resultsTermLabel,
   fees,
   subjects,
+  events,
+  calendarHref,
 }: {
   className: SchoolClass | null;
   attendance: AttendanceRecord[];
+  /** Results for one term (see termForSummary). */
   results: ResultRecord[];
+  resultsTermLabel: string;
   fees: FeeRecord[];
   subjects: Subject[];
+  events: SchoolEvent[];
+  calendarHref: string;
 }) {
   const presentCount = attendance.filter((a) => a.status === "present").length;
   const rate = attendance.length ? Math.round((presentCount / attendance.length) * 100) : 0;
@@ -61,7 +70,9 @@ export function OverviewView({
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Latest results</CardTitle>
-            <CardDescription>{className?.name ?? "—"} — current term</CardDescription>
+            <CardDescription>
+              {className?.name ?? "—"} · {resultsTermLabel}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {results.length === 0 && (
@@ -70,7 +81,7 @@ export function OverviewView({
             {results.map((r) => {
               const sub = subjects.find((s) => s.id === r.subjectId);
               return (
-                <div key={r.id} className="flex items-center justify-between rounded-md border p-3 text-sm">
+                <div key={r.id} className="flex items-center justify-between rounded-2xl border p-3 text-sm">
                   <div>
                     <p className="font-medium">{sub?.name}</p>
                     <p className="text-xs text-muted-foreground">
@@ -108,9 +119,10 @@ export function OverviewView({
         </Card>
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Upcoming fees</CardTitle>
+          <CardTitle>Unpaid fees</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {fees.filter((f) => f.status !== "paid").length === 0 && (
@@ -119,7 +131,7 @@ export function OverviewView({
           {fees
             .filter((f) => f.status !== "paid")
             .map((f) => (
-              <div key={f.id} className="flex items-center justify-between rounded-md border p-3 text-sm">
+              <div key={f.id} className="flex items-center justify-between rounded-2xl border p-3 text-sm">
                 <div>
                   <p className="font-medium">{f.description}</p>
                   <p className="text-xs text-muted-foreground">
@@ -134,6 +146,8 @@ export function OverviewView({
             ))}
         </CardContent>
       </Card>
+      <UpcomingEventsCard events={events} calendarHref={calendarHref} />
+      </div>
     </>
   );
 }

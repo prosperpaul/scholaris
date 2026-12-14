@@ -19,25 +19,21 @@ export async function signIn(formData: FormData) {
     .eq("email", email)
     .maybeSingle();
 
-  redirect(`/${profile?.role ?? "student"}`);
+  redirect(`/${profile?.role ?? "pending"}`);
 }
 
 export async function signUp(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
-  const rawRole = String(formData.get("role") ?? "student");
 
-  // Public signup can never grant admin — only existing admins can promote
-  // accounts via /admin/users. Anything outside this allowlist falls back to student.
-  const allowed = ["student", "teacher", "parent"] as const;
-  const role = (allowed as readonly string[]).includes(rawRole) ? rawRole : "student";
-
+  // No role is chosen here: every new account starts as "pending" (enforced by the
+  // database trigger) and an admin gives it a role on /admin/users.
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { name, role } },
+    options: { data: { name } },
   });
   if (error) {
     redirect(`/signup?error=${encodeURIComponent(error.message)}`);
@@ -45,7 +41,7 @@ export async function signUp(formData: FormData) {
 
   // If confirmation is OFF, Supabase returns a session immediately — go straight in.
   if (data.session) {
-    redirect(`/${role}`);
+    redirect("/pending");
   }
   // Otherwise the user must confirm via email before signing in.
   redirect("/login?notice=check_email");

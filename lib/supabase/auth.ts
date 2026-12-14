@@ -20,42 +20,46 @@ export interface SessionUser {
  */
 const loadCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  // Verified locally against the project's JWT signing keys (no network call).
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) return null;
 
-  const { data: profile } = await supabase
+  // One round-trip: the profile plus its student / teacher / parent link.
+  // The !fk hints are needed because profiles↔students is also reachable
+  // through parent_students, which would make the embed ambiguous.
+  const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, name, email, role")
-    .eq("id", auth.user.id)
+    .select(
+      "id, name, email, role," +
+        " students!students_profile_id_fkey(id)," +
+        " teachers!teachers_profile_id_fkey(id)," +
+        " parent_students!parent_students_parent_profile_id_fkey(student_id)"
+    )
+    .eq("id", userId)
     .single();
 
+  // PGRST116 = no profile row, which really means "not signed up properly".
+  // Anything else (usually a dropped connection) must not look like being logged
+  // out — throw so the error page offers a retry instead of bouncing to /login.
+  if (error && error.code !== "PGRST116") {
+    throw new Error(`Couldn't load your account: ${error.message}`);
+  }
   if (!profile) return null;
-  const typed = profile as { id: string; name: string; email: string; role: Role };
+  const typed = profile as unknown as {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+    students: { id: string }[];
+    teachers: { id: string }[];
+    parent_students: { student_id: string }[];
+  };
 
   let profileId: string | undefined;
-  if (typed.role === "student") {
-    const { data: student } = await supabase
-      .from("students")
-      .select("id")
-      .eq("profile_id", typed.id)
-      .maybeSingle();
-    profileId = (student as { id: string } | null)?.id;
-  } else if (typed.role === "teacher") {
-    const { data: teacher } = await supabase
-      .from("teachers")
-      .select("id")
-      .eq("profile_id", typed.id)
-      .maybeSingle();
-    profileId = (teacher as { id: string } | null)?.id;
-  } else if (typed.role === "parent") {
-    const { data: link } = await supabase
-      .from("parent_students")
-      .select("student_id")
-      .eq("parent_profile_id", typed.id)
-      .limit(1)
-      .maybeSingle();
-    profileId = (link as { student_id: string } | null)?.student_id;
-  }
+  if (typed.role === "student") profileId = typed.students[0]?.id;
+  else if (typed.role === "teacher") profileId = typed.teachers[0]?.id;
+  else if (typed.role === "parent") profileId = typed.parent_students[0]?.student_id;
 
   return {
     id: typed.id,
@@ -81,4 +85,12 @@ export async function requireUser(role?: Role): Promise<SessionUser> {
 /** Same as requireUser() but returns null instead of redirecting. */
 export async function getOptionalUser(): Promise<SessionUser | null> {
   return loadCurrentUser();
+}
+
+/** For pages/actions shared by several roles (e.g. the library desk: admin + librarian). */
+export async function requireAnyRole(roles: readonly Role[]): Promise<SessionUser> {
+  const user = await loadCurrentUser();
+  if (!user) redirect("/login");
+  if (!roles.includes(user.role)) redirect(`/${user.role}`);
+  return user;
 }

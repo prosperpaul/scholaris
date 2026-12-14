@@ -7,6 +7,8 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { navByRole } from "./nav-config";
 import { Logo } from "./logo";
+import { NAV_CHIPS } from "./sidebar";
+import { Mascot } from "./cartoon/art";
 import type { Role } from "@/lib/types";
 
 /**
@@ -68,13 +70,13 @@ export function MobileNav({ role }: { role: Role }) {
       {/* Drawer */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-[70] flex w-72 max-w-[85vw] flex-col border-r bg-background shadow-2xl transition-transform duration-300 ease-out md:hidden",
+          "fixed inset-y-0 left-0 z-[70] flex w-72 max-w-[85vw] flex-col border-r-[3px] border-outline bg-card shadow-2xl transition-transform duration-300 ease-out md:hidden",
           open ? "translate-x-0" : "-translate-x-full"
         )}
         aria-hidden={!open}
       >
-        <div className="flex h-16 items-center border-b px-5">
-          <Logo href={`/${role}`} subtitle={`${role} workspace`} />
+        <div className="flex h-[4.75rem] items-center border-b-[2.5px] border-dashed px-5">
+          <Logo href={`/${role}`} subtitle={`${role} portal`} />
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -89,21 +91,29 @@ export function MobileNav({ role }: { role: Role }) {
                 href={item.href}
                 style={open ? { animationDelay: `${i * 35}ms` } : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-2xl border-[2.5px] px-2.5 py-2 font-display text-base font-medium transition-colors",
                   active
-                    ? "bg-card text-foreground shadow-[0_0_0_1px_hsl(var(--border))]"
-                    : "text-foreground/75 hover:bg-accent hover:text-foreground",
+                    ? "border-outline bg-sun text-sun-foreground shadow-pop-sm"
+                    : "border-transparent text-foreground/80 hover:bg-accent hover:text-foreground",
                   open && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2"
                 )}
               >
-                <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground")} />
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-outline",
+                    NAV_CHIPS[i % NAV_CHIPS.length]
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={2.4} />
+                </span>
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t p-4 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 border-t-[2.5px] border-dashed p-4 text-xs font-bold text-muted-foreground">
+          <Mascot className="h-12 w-12 motion-safe:animate-float" wave />
           Tap outside to close
         </div>
       </aside>
